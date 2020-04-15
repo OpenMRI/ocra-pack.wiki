@@ -1,0 +1,13 @@
+#+TITLE: MaRCoS roadmap
+
+* Medium-term differences from mainline ocra
+
+  All these features could be integrated back into ocra too.
+
+  - support both RX/TX channels on the STEMlab
+
+  - more flexible acquisition
+
+  - sync of multiple boards
+
+  - more general GUI

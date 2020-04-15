@@ -1,0 +1,92 @@
+#+TITLE: MaRCoS Wiki
+
+This documents the MaRCoS system, which is based on ocra with a custom server and GUI.
+
+* Quick links
+
+  [[setting_marcos_up][Setting MaRCoS up]]
+
+  [[using_marcos][Using MaRCoS]]
+
+  [[marcos_internals][MaRCoS internals]]
+
+  [[dacs][Gradient DACs]]
+
+  [[marcos_roadmap][MaRCoS roadmap]]
+
+* Relevant Github repositories
+
+  Delve into these to find information not included in the wiki.
+
+  [[https://github.com/OpenMRI/ocra][Mainline ocra]] and my [[https://github.com/vnegnev/ocra][development fork targeting the STEMlab-122]]: contain the ocra HDL, server and client.
+  The latter two are superceded in the MaRCoS project by the MaRCoS server and client.
+
+  [[https://github.com/OpenMRI/meta-openmri][meta-openmri]], a Yocto layer and guide to build the SD card image. Set up by [[https://github.com/mriphysicist][Danny Park]].
+
+  [[https://github.com/vnegnev/marcos_server][MaRCoS server]], the C++ application running on the STEMlab managing the hardware
+
+  [[https://github.com/vnegnev/marcos_client][MaRCoS client]], a set of Python scripts and eventually a GUI to control the Red Pitaya
+
+* Introduction
+
+  MaRCoS is based on [[https://github.com/twitzelbos][Thomas Witzel]]'s open-source MRI platform, [[https://openmri.github.io/ocra/][ocra]]. 
+
+  This is not a fork of ocra, since MaRCoS aims to remain entirely compatible with future developments of the ocra hardware and Yocto-based Linux platform.
+  It only seeks to replace the existing server and GUI, and provide more user-facing documentation.
+  Longer-term, HDL and hardware advances in ocra and MaRCoS can be easily ported back and forth.
+
+** Hardware 
+
+   The ocra hardware consists of a [[https://www.redpitaya.com/][Red Pitaya/StemLAB]] and a custom gradient DAC PCB, plus the amplifiers, coils etc that make up a simple MRI setup.
+
+   Ocra runs on both the [[https://www.redpitaya.com/Catalog/p20/stemlab-125-14-starter-kit][STEMlab 125-14]] and the [[https://www.redpitaya.com/Catalog/p52/stemlab-12288-16-sdr-kit-basic][STEMlab 122.88-16 SDR]] boards, but MaRCoS focuses on the STEMlab 122 due to its larger Zynq FPGA chip and 16-bit AC-coupled ADCs.
+
+   There is not yet a standard gradient DAC PCB in the ocra community.
+   Marcus Prier at the OVGU group has designed a PCB based around four [[https://www.analog.com/en/products/ad5781.html][AD5781 DACs]], which is currently undergoing testing. (10.05.2020)
+   See the [[dacs][gradient DAC page]] for info.
+
+** FPGA firmware (HDL)
+
+   Ocra controls a single AC-coupled ADC input for sampling the MRI signal, a single DAC output for generating RF to drive the MRI coils, and digital outputs that control the gradient DACs.
+   The ADC and DAC run at 122.88 MHz on the STEMlab 122.
+
+*** =micro_sequencer=
+
+    The core of Ocra is a real-time pulse processor, =micro_sequencer=, which synchronously executes a custom program describing the MRI sequence you wish to run.
+    This may include RF pulses, gradient operations, pauses, adjustments of the blanking bit and other peripherals, as well as data acquisition that begins and ends at specific times in the sequence.
+    =micro_sequencer= has a custom instruction set for pulse sequencing, designed by Thomas Witzel; for the details, have a look at some [[https://github.com/openmri/ocra/tree/master/Applications/ocra/sequence][example sequences]] and the [[https://github.com/OpenMRI/ocra/blob/master/Applications/ocra/assembler.py][Python-based assembler]] written by Suma Anand.
+
+    =micro_sequencer= is connected to the other Ocra peripherals, primarily the RX and TX digital signal processing chains labelled =rx_0= and =tx_0=, and the gradient DAC controllers =gradient_writerx=, =gradient_writery= and =gradient_writerz= (also =z2= in some but not all branches of the firmware).
+   
+*** RX and TX chains
+
+    Both the RX and TX chains share a central numerically-controlled oscillator (NCO), =nco_0=, which outputs a constant digital tone at a fixed frequency during the course of an MRI experiment.
+    This is used in both the RX and TX chains to downconvert/upconvert data.
+
+    The TX chain essentially plays a stream of I/Q samples from a local BRAM at an adjustable rate and depth, and multiplies (upconverts) these by the tone from =nco_0=.
+    The BRAM, playback rate and playback depth are all controllable.
+    The results are output to the DAC.
+    
+    The RX chain receives a stream of ADC samples and multiplies (downconverts) these by the tone from =nco_0=, to create a stream of I/Q samples.
+    These go through a pair of CICs, whose output rate is adjustable from 1/25 to 1/8192 of the ADC sampling rate, and then through a fixed FIR filter [TODO: find out where the coefficients come from].
+    The results are converted from fixed- to floating-point, and then stored in a FIFO for the server to read out.
+
+    Currently there is no proper FIFO flow control, and the only information available to the server is how many samples have been written to the FIFO since the start of the pulse sequence (up to ~ 2^15).
+
+*** Gradient DAC control
+
+    TODO
+
+*** Finding more information
+
+    This just scratches the surface of the ocra firmware; there are many other cores, with subtle (and undocumented) details that are not worth concisely explaining here.
+
+    If you wish to understand the details of the ocra HDL for yourself, you will need to become familiar with Xilinx Vivado and the general FPGA development toolchain.
+    The ocra HDL is based on the approach, and many of the cores, developed by [[https://github.com/pavel-demin][Pavel Demin]], in particular those in the [[https://github.com/pavel-demin/red-pitaya-notes][Red Pitaya notes]] and [[https://github.com/pavel-demin/stemlab-sdr-notes][STEMlab SDR notes]] repos.
+    Note that some parts of these repos, like ocra, are obsolete or no longer relevant; use them as a guide only.
+
+** Software
+  
+   The ocra software consists of 
+
+   TODO

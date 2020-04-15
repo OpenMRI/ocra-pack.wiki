@@ -1,0 +1,17 @@
+#+TITLE: Using MaRCoS
+
+* MaRCoS GUI
+
+** Introduction
+
+  TODO
+
+** Common operations
+
+  TODO
+
+** Configuration
+
+** Advanced features
+
+* MaRCoS command-line interface
