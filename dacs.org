@@ -1,6 +1,6 @@
 #+TITLE: Gradient DACs
 
-The MaRCoS project uses the ocra hardware: a [[https://www.redpitaya.com/][Red Pitaya/STEMlab]], a gradient DAC board, and associated power supplies, amplifiers etc that are unique to each setup.
+The ocra-pack project uses the ocra hardware: a [[https://www.redpitaya.com/][Red Pitaya/STEMlab]], a gradient DAC board, and associated power supplies, amplifiers etc that are unique to each setup.
 
 There are two options for the gradient DAC board: 
 

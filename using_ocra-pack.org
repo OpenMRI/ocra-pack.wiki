@@ -1,6 +1,8 @@
-#+TITLE: Using MaRCoS
+#+TITLE: Using ocra-pack
 
 * MaRCoS GUI
+
+  NOT WRITTEN YET
 
 ** Introduction
 

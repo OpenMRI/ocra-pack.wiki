@@ -1,6 +1,8 @@
-#+TITLE: MaRCoS internals
+#+TITLE: Ocra-pack internals
 
 * Client-server communication protocol
+
+  *[TODO OBSOLETE, UPDATE WITH NEW COMMANDS]*
   
   Latest protocol version: 0.2.5 (see the MaRCoS server's [[https://github.com/vnegnev/marcos_server/blob/master/src/version.hpp][version.hpp]] in case this is out of date)
 
@@ -72,7 +74,7 @@
     | =test_bus=        | TODO                         | Test the PS-PL AXI bus performance              | TODO                                                 | TODO                                                                                                                                                                                                                                         |
     | =state=           | double                       | Calculate and return various system parameters  | Multiple info messages in the standard =infos= array | The argument is the RP NCO clock frequency, 122.88 MHz for the RP-122 and 125 MHz for the RP-125. It is used to calculate the LO frequency, TX/RX/gradient sample durations, gradient SPI transmission duration, etc.                        |
 
-** Vague rationale for the design decisions
+** Vague rationale for the design decisions [--Vlad]
 
    I chose the top level to be an array rather than a map to avoid repetitive overhead for the map keys.
 

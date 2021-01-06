@@ -1,4 +1,4 @@
-#+TITLE: Setting MaRCoS up
+#+TITLE: Setting ocra-pack up
 
 The STEMlab needs to be connected to power, Ethernet, a DAC board, and an RF amplifier/oscilloscope/etc.
 You'll need to set up the STEMlab software, set up your host to run the MaRCoS client, and run the server's unit tests to make sure everything's fine.
@@ -33,7 +33,7 @@ You'll need to set up the STEMlab software, set up your host to run the MaRCoS c
    If you're in Windows you can try one of [[https://www.raspberrypi.org/documentation/installation/installing-images/windows.md][these programs]], just make sure to unzip the compressed image first.
 
    Download [[https://drive.google.com/file/d/1Kz3a7ylPrvh3pxZz5EkwARKeRLj5R6fp/view?usp=sharing][my compressed SD image]]; other recent Ocra images (e.g. from Thomas Witzel/Danny Park) should also work.
-   The standard Red Pitaya image also works, and the automated setup script recognises it, but it is not officially supported - use at your own risk (e.g. if you have one lying around).
+   The standard Red Pitaya image also works, and the automated setup script recognises it, but it is not officially supported - use at your own risk (e.g. if you already have one lying around).
 
 *** 1.2.a. Windows method
 Note: this is partially adapted from the [[https://redpitaya.readthedocs.io/en/latest/quickStart/SDcard/SDcard.html#windows][ Download and install SD card image (Windows)]].
@@ -85,7 +85,7 @@ Using, for example, the program [[https://win32-disk-imager.uptodown.com/windows
    If you'd rather set up a local network yourself, you'll need to run a DHCP server on your host PC.
    Here I describe my test setup, which is just my PC connected to the STEMlab by a direct Ethernet cable.
 
-   (Note that it probably won't work if you have Linux installed in a virtual machine, unless you play around with the network settings in Windows and/or the virtualisation software - please let me know if you've gotten this to work successfully.)
+   (Note that it probably won't work if you have Linux installed in a virtual machine, unless you play around with the network settings in Windows and/or the virtualisation software - please let Vlad know if you've gotten this to work successfully.)
 
    In Arch Linux, I'm using [[https://wiki.archlinux.org/index.php/Dhcpd][=dhcpd=]] as my server, with the following basic config file (with all comments stripped out):
 
@@ -226,7 +226,6 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
 
 ** 1.6.a. Installing the latest FPGA firmware and server (Linux method)
 
-
    On your host (*your Linux/Windows desktop PC*), run
    #+BEGIN_SRC sh
    git clone https://github.com/vnegnev/marcos_extras.git -b BRANCH
@@ -237,7 +236,7 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
 
    where:
 
-   - BRANCH is =master= if you need a dead-set stable version, and =devel= if you're a typical user; until MaRCoS reaches its first stable release, the most up-to-date code is on =devel=.
+   - BRANCH is =ocra-1.0= if you are a normal user, and =devel= if you need cutting-edge updates.
    
    - IP is the IP address of your STEMlab.
 
@@ -249,7 +248,7 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
 
    Without at least a barebones Linux environment, I can't give much support - however you can probably use PuTTY/plink to run the steps in =marcos_setup.sh= manually.
    These are setting the STEMlab date/time, copying over the latest FPGA bitstream files and loading them, and copying/compiling the MaRCoS server.
-   Please let me know if any of the steps in =marcos_setup.sh= are unclear.
+   Please let Vlad know if any of the steps in =marcos_setup.sh= are unclear.
 
    *Note:* If you are working in Windows with a Linux virtual machine, the steps in 1.6.a. is perfectly valid for you as well from the virtual machine.
    They have also been tested in Windows using Git Bash (part of the Git for Windows default installation).
@@ -327,7 +326,10 @@ round-trip min/avg/max = 198.831/199.438/200.342 ms
 
 * 2. Host setup and unit tests
 
-  You need to have a reasonably recent version of Python, Numpy and Scipy installed to run the tests.
+  You need to have a reasonably recent version of Python, Numpy and Scipy installed to run the tests, as well as the Python msgpack library.
+  The scripts will complain if you're missing something.
+
+  *[TODO: OLD STUFF -- WRITE NEW OCRA-PACK INSTRUCTIONS BELOW]*
 
   - Make a new folder somewhere, called =marcos= or =ocra=. Clone all the repositories in the next steps into it.
 
