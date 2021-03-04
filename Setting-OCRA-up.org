@@ -31,10 +31,12 @@ To properly install and run OCRA, you'll need git, python 3, and a bash terminal
   - (Optional) Setting up internet access for the SDRlab
 
 *** 1.1 SDRlab disk image
-To set up the SDRlab's internal software, you can either use the basic Red Pitaya disk image or the custom pre-built Yocto disk image.
+To set up the SDRlab's internal software, you can either use the basic Red Pitaya disk image or the custom pre-built Yocto disk image. Either one needs to be on a microSD card, which the package should include. 
 - [[rp-flash][Default image steps]]
 
 - [[yocto-flash][Custom image steps]]
+
+Once the microSD card is written, the SDRlab will run whatever is in the microSD slot.
 
 *** 1.2 Connecting to the SDRlab
 To connect to the SDRlab, you have a few options
