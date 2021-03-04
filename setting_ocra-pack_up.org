@@ -1,9 +1,17 @@
-#+TITLE: Setting ocra-pack up
+#+TITLE: Setting OCRA up
 
-The STEMlab needs to be connected to power, Ethernet, a DAC board, and an RF amplifier/oscilloscope/etc.
-You'll need to set up the STEMlab software, set up your host to run the MaRCoS client, and run the server's unit tests to make sure everything's fine.
+* Basic requirements:
+** Hardware
+OCRA runs best on a [[https://www.redpitaya.com/Catalog/p52/sdrlab-122-16-standard-kit?cat=c99][SDRlab 122-16]], with additional support for STEMlab 125 versions. 
 
-* 1. Software setup on STEMlab
+The SDRlab needs to be connected to power, Ethernet, a DAC board, and an RF amplifier/oscilloscope/etc.
+You'll need to set up the SDRlab software, set up your host to run the MaRCoS client, and run the server's unit tests to make sure everything's fine.
+
+** Software
+
+To properly install and run OCRA, you'll need git, python 3, and a bash terminal. If you're on Windows, the basic installation of [[https://git-scm.com/download/win][git for windows]] with git-bash included will cover your git and bash needs. Any installation of python that includes the basic packages like numpy and scipy will be good. [[https://www.anaconda.com/products/individual][Anaconda]] and [[https://winpython.github.io/][WinPython]] are easy options for this. 
+
+* 1. Software setup on SDRlab
 
   This consists of
   
@@ -11,15 +19,15 @@ You'll need to set up the STEMlab software, set up your host to run the MaRCoS c
 
   - preparing a local network
 
-  - booting the STEMlab
+  - booting the SDRlab
 
-  - Logging into the STEMlab and setting the system time
+  - Logging into the SDRlab and setting the system time
 
   - Installing the latest FPGA firmware and server
 
   - Running the MaRCoS server
 
-  - (Optional) Setting up internet access for the STEMlab
+  - (Optional) Setting up internet access for the SDRlab
 
 ** 1.1. Prerequisites
 
@@ -80,10 +88,10 @@ Using, for example, the program [[https://win32-disk-imager.uptodown.com/windows
 
 ** 1.3.a. Preparing a local network (Vlad's Linux method)
 
-   The STEMlab needs an Ethernet LAN to communicate with your PC.
+   The SDRlab needs an Ethernet LAN to communicate with your PC.
    Before following these steps, find out whether your institution already provides a way for you to connect new Ethernet devices to your LAN, and what IP address they will be assigned.
    If you'd rather set up a local network yourself, you'll need to run a DHCP server on your host PC.
-   Here I describe my test setup, which is just my PC connected to the STEMlab by a direct Ethernet cable.
+   Here I describe my test setup, which is just my PC connected to the SDRlab by a direct Ethernet cable.
 
    (Note that it probably won't work if you have Linux installed in a virtual machine, unless you play around with the network settings in Windows and/or the virtualisation software - please let Vlad know if you've gotten this to work successfully.)
 
@@ -100,7 +108,7 @@ Using, for example, the program [[https://win32-disk-imager.uptodown.com/windows
    }
    #+END_SRC
 
-   and I start the server when working with the STEMlab using 
+   and I start the server when working with the SDRlab using 
 
    #+BEGIN_SRC sh
    sudo systemctl start dhcpd4.service
@@ -175,19 +183,19 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
 	- Download DCHP server for Windows.
 	- Configure it with the steps found at http://www.dhcpserver.de/cms/running_the_server/
 
-** 1.4. Booting the STEMlab
+** 1.4. Booting the SDRlab
 
-   Insert the new SD card, connect the Ethernet, start your DHCP server, and power on the STEMlab.
+   Insert the new SD card, connect the Ethernet, start your DHCP server, and power on the SDRlab.
    The green LED should turn on immediately, then yellow LEDs will blink randomly for a few seconds.
-   Finally a red LED will blink periodically; this means that the STEMlab is running and has at least mostly booted.
+   Finally a red LED will blink periodically; this means that the SDRlab is running and has at least mostly booted.
 
-   Now you'll need to see what IP address your DHCP server has assigned to the STEMlab.
+   Now you'll need to see what IP address your DHCP server has assigned to the SDRlab.
 
  -> In Arch Linux, I can do this using
    #+BEGIN_SRC sh
    sudo cat /var/lib/dhcp/dhcpd.leases
    #+END_SRC
-   and the most recent timestamp is probably for your STEMlab.
+   and the most recent timestamp is probably for your SDRlab.
 
    E.g. the relevant lease in my case is
    #+BEGIN_SRC sh
@@ -203,9 +211,9 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
    set vendor-class-identifier = "udhcp 1.31.0";
    }
    #+END_SRC
-   so my STEMlab's IP address is 192.168.1.163 .
+   so my SDRlab's IP address is 192.168.1.163 .
 
-   If you can't see a relevant lease in your DHCP server, you didn't see the same LED pattern, or if this is your first time using a Red Pitaya/STEMlab, you may wish to [[https://redpitaya.readthedocs.io/en/latest/developerGuide/os/console/console.html][set up a debug console]] using the serial port.
+   If you can't see a relevant lease in your DHCP server, you didn't see the same LED pattern, or if this is your first time using a Red Pitaya/SDRlab, you may wish to [[https://redpitaya.readthedocs.io/en/latest/developerGuide/os/console/console.html][set up a debug console]] using the serial port.
    If there was a problem in any of the steps so far, the console will help you identify what it was.
 
    -> In Windows, assuming you are using DCHP server for Windows, you can go to the trace or open the DHCP status in order to see the assigned IP.
@@ -213,11 +221,11 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
    If you have activated the HTTP support as part of step 3 during the DHCP configuration wizard, then you can use your internet browser to open the DHCP status web site: https://127.0.0.1/dhcpstatus.xml.
    Also easily accessible through the tray icon, right mouse, Open status.
    This should show the configured and operating connections and also all currently active clients.
-   Once you power on the STEMlab and it is assigned an IP address, it will show up after reloading the page.
+   Once you power on the SDRlab and it is assigned an IP address, it will show up after reloading the page.
 
-** 1.5. Logging into the STEMlab
+** 1.5. Logging into the SDRlab
 
-   Now that you have an IP address, you can SSH into the STEMlab.
+   Now that you have an IP address, you can SSH into the SDRlab.
 
    In linux, it's simply =ssh root@192.168.1.163= in my case.
    The first time you try to connect, you should get a warning about the host's authenticity - just type =yes= to proceed if you're confident you're not going to be hacked!
@@ -238,16 +246,16 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
 
    - BRANCH is =ocra-1.0= if you are a normal user, and =devel= if you need cutting-edge updates.
    
-   - IP is the IP address of your STEMlab.
+   - IP is the IP address of your SDRlab.
 
-   - DEVICE is your STEMlab hardware, either rp-122 or rp-125 .
+   - DEVICE is your SDRlab hardware, either rp-122 or rp-125 .
 
-   *WARNING: if you are running the STEMlab on your institutional network, you should set up a password or other form of login security! Otherwise, automated bots can (and will) log into your STEMlab and mess with it.*
+   *WARNING: if you are running the SDRlab on your institutional network, you should set up a password or other form of login security! Otherwise, automated bots can (and will) log into your SDRlab and mess with it.*
 
 ** 1.6.b. Installing the latest FPGA firmware and server (Windows method)
 
    Without at least a barebones Linux environment, I can't give much support - however you can probably use PuTTY/plink to run the steps in =marcos_setup.sh= manually.
-   These are setting the STEMlab date/time, copying over the latest FPGA bitstream files and loading them, and copying/compiling the MaRCoS server.
+   These are setting the SDRlab date/time, copying over the latest FPGA bitstream files and loading them, and copying/compiling the MaRCoS server.
    Please let Vlad know if any of the steps in =marcos_setup.sh= are unclear.
 
    *Note:* If you are working in Windows with a Linux virtual machine, the steps in 1.6.a. is perfectly valid for you as well from the virtual machine.
@@ -256,16 +264,16 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
 ** 1.7. Running the MaRCoS server (Linux method)
 
    *Note:* Once the server is in a stable state, a future update to the client will automate this step.
-   *Note 2:* If you have restarted the RP, you need to run =./load_bitstream.sh 192.168.1.163= (replace with your STEMlab's IP address). *IF YOU START THE SERVER WITHOUT A BITSTREAM, THE SYSTEM WILL CRASH.*
+   *Note 2:* If you have restarted the RP, you need to run =./load_bitstream.sh 192.168.1.163= (replace with your SDRlab's IP address). *IF YOU START THE SERVER WITHOUT A BITSTREAM, THE SYSTEM WILL CRASH.*
 
    On your host, run =ssh root@192.168.1.163 "~/marcos_server"= .
    Keep the terminal open to see diagnostic messages/info.
-   You can close the connection using Ctrl-C, however note that the server will not fully close on the STEMlab.
+   You can close the connection using Ctrl-C, however note that the server will not fully close on the SDRlab.
    If you want to definitely stop any running instances, use =ssh root@192.168.1.163 "killall marcos_server"= beforehand - otherwise, very strange bugs can occur!
 
-** 1.8. (Optional) Setting up Internet access for the STEMlab (Linux method)
+** 1.8. (Optional) Setting up Internet access for the SDRlab (Linux method)
 
-   It's convenient to be able to use the Internet from the STEMlab directly, e.g. to work on Git repos.
+   It's convenient to be able to use the Internet from the SDRlab directly, e.g. to work on Git repos.
    This is easy to set up if you have a Linux host.
 
    I've followed the [[https://wiki.archlinux.org/index.php/Internet_sharing][Arch wiki guide]] to set this up on my host; your distribution may require slightly different steps.  
@@ -273,12 +281,12 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
 *** Prerequisites
    
    - =iptables= is installed (your Linux distro may already have it)
-   - You have an =ssh= connection open to the STEMlab
+   - You have an =ssh= connection open to the SDRlab
 
 *** Commands
 
    =enp0s20u3= refers to the external Internet device on the host (in my current setup, it's a phone tethered to my PC).
-   =enp3s0= refers to the Ethernet connection to the STEMlab.
+   =enp3s0= refers to the Ethernet connection to the SDRlab.
 
    Run the following commands on your host as admin (replacing =enp0s20u3= and =enp3s0= with your own device names):
 
@@ -290,7 +298,7 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
    #+END_SRC
 
    You can see the names of your devices using =ip link=, or =ip addr= for full address information.
-   Here is the output of =ip link= on my host, with a STEMlab connected to =enp3s0= via DHCP:
+   Here is the output of =ip link= on my host, with a SDRlab connected to =enp3s0= via DHCP:
 
    #+BEGIN_SRC sh
    [vlad@arch-ssd src]$ ip link
@@ -302,13 +310,13 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
     link/ether c2:28:9e:c6:6c:94 brd ff:ff:ff:ff:ff:ff
    #+END_SRC
 
-   Next, in the STEMlab SSH terminal run:
+   Next, in the SDRlab SSH terminal run:
 
    #+BEGIN_SRC sh
    ip route add 0/0 via 192.168.1.1 dev eth0
    #+END_SRC
 
-   To test the connection, run =ping www.google.com= on the STEMlab.
+   To test the connection, run =ping www.google.com= on the SDRlab.
    Here's what mine shows:
 
    #+BEGIN_SRC sh
@@ -341,19 +349,19 @@ round-trip min/avg/max = 198.831/199.438/200.342 ms
 
   - Duplicate the =local_config.py.example= file and name the copy =local_config.py= .
 
-  - Fill in your STEMlab's IP address, the absolute path to the =ocra-pulseq= library, and all the other parameters in =local_config.py= .
+  - Fill in your SDRlab's IP address, the absolute path to the =ocra-pulseq= library, and all the other parameters in =local_config.py= .
 
-  - Run =python test_server.py= ; all the tests should pass if it connects correctly and the server is running on the STEMlab.
+  - Run =python test_server.py= ; all the tests should pass if it connects correctly and the server is running on the SDRlab.
     *Note:* Do not worry about the =mpack_error_type= messages that the server shows; these are deliberate.
     *Note:* Several tests will be skipped; this is as intended. If there were no errors, then the system is fine.
 
   If this worked, you can proceed.
 
-* 3. STEMlab loopback and gradient test
+* 3. SDRlab loopback and gradient test
 
   This test uses the [[https://github.com/lcbMGH/ocra-pulseq][ocra-pulseq]] library, written by Lincoln Craven-Brightman at MGH.
 
-  Connect an SMA cable from Port 1 of the STEMlab RX to Port 1 of the STEMlab TX (i.e. connect the leftmost to the second-from-rightmost port).
+  Connect an SMA cable from Port 1 of the SDRlab RX to Port 1 of the SDRlab TX (i.e. connect the leftmost to the second-from-rightmost port).
 
   In your =marcos_client= repo, you should be able to run =test_loopback.py=.
   The plot that Python displays should look like [TODO]; if it is significantly different, there may be problems.
@@ -366,12 +374,12 @@ round-trip min/avg/max = 198.831/199.438/200.342 ms
 
   [TODO]
 
-* 4. Shutting down the STEMlab
+* 4. Shutting down the SDRlab
 
-  It's a good idea to shut down the STEMlab when you're finished with it, since it gets quite hot during use and this may degrade its lifespan over several years.
+  It's a good idea to shut down the SDRlab when you're finished with it, since it gets quite hot during use and this may degrade its lifespan over several years.
 
-  You can shut the STEMlab down either in its SSH terminal using =poweroff=, or running =ssh root@192.168.1.163 "poweroff"= (replace with your STEMlab's IP address)
+  You can shut the SDRlab down either in its SSH terminal using =poweroff=, or running =ssh root@192.168.1.163 "poweroff"= (replace with your SDRlab's IP address)
   Wait a few seconds after the red light stops flashing, then power off or remove the USB supply.
 
-  *Warning:* Even if you don't see any harm initially, please avoid powering off the STEMlab without this step! 
+  *Warning:* Even if you don't see any harm initially, please avoid powering off the SDRlab without this step! 
   SD card corruption can cause subtle and hard-to-diagnose bugs!
