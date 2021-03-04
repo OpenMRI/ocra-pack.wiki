@@ -4,7 +4,7 @@ This documents the ocra-pack release, which is based on ocra with the MaRCoS ser
 
 * Quick links
 
-  [[setting_ocra-pack_up][Setting ocra-pack up]]
+  [[Setting-OCRA-up][Setting OCRA up]]
 
   [[using_ocra-pack][Using ocra-pack]]
 
