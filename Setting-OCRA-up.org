@@ -169,7 +169,7 @@ In =ocra-pack/marcos_client= :
 
   It's a good idea to shut down the SDRlab when you're finished with it, since it gets quite hot during use and this may degrade its lifespan over several years.
 
-  You can shut the SDRlab down either in its SSH terminal using =poweroff=, or running =ssh root@192.168.1.163 poweroff= (replace with your SDRlab's IP address)
+  You can shut the SDRlab down either in its SSH terminal using =poweroff=, or running =ssh root@192.168.1.163 "poweroff"= (replace with your SDRlab's IP address)
   Wait a few seconds after the red light stops flashing, then power off or remove the USB supply.
 
   *Warning:* Even if you don't see any harm initially, please avoid powering off the SDRlab without this step! 
