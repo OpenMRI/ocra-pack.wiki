@@ -3,7 +3,7 @@
 
 The SDRlab has an ethernet port that can allow for remote access through ssh.
 
-** Preparing a local network (Vlad's Linux method)
+** 1.a. Preparing a local network (Vlad's Linux method)
 
    The SDRlab can use an Ethernet LAN to communicate with your PC.
    Before following these steps, find out whether your institution already provides a way for you to connect new Ethernet devices to your LAN, and what IP address they will be assigned.
@@ -91,7 +91,7 @@ See, the isc-dhcp-server service is running correctly
 
 Restart the RP to check if it received the IP as explained in the Arch Linux and also heck that the PC (client) has an IP address in the range of the RP (from 192.168.1.0 to 192.168.1.255).
 
-** Preparing a local network (Windows method)   
+** 1.b. Preparing a local network (Windows method)   
 
    [[http://dhcpserver.sourceforge.net/][Open DHCP Server]] is reported to work, but I haven't personally tried it.
    If you have successfully set it up, please update this wiki!
@@ -99,3 +99,72 @@ Restart the RP to check if it received the IP as explained in the Arch Linux and
    Another option is [[https://www.dhcpserver.de/cms/][DHCP Server for Windows]], which is user-friendly and also free:
 	- Download DCHP server for Windows.
 	- Configure it with the steps found at http://www.dhcpserver.de/cms/running_the_server/
+
+** 2. Booting the SDRlab
+
+   Insert the new SD card, connect the Ethernet, start your DHCP server, and power on the SDRlab.
+   The green LED should turn on immediately, then yellow LEDs will blink randomly for a few seconds.
+   Finally a red LED will blink periodically; this means that the SDRlab is running and has at least mostly booted.
+
+   Now you'll need to see what IP address your DHCP server has assigned to the SDRlab.
+
+ -> In Arch Linux, I can do this using
+   #+BEGIN_SRC sh
+   sudo cat /var/lib/dhcp/dhcpd.leases
+   #+END_SRC
+   and the most recent timestamp is probably for your SDRlab.
+
+   E.g. the relevant lease in my case is
+   #+BEGIN_SRC sh
+   lease 192.168.1.163 {
+   starts 6 2020/05/30 14:16:33;
+   ends 6 2020/05/30 14:26:33;
+   cltt 6 2020/05/30 14:16:33;
+   binding state active;
+   next binding state free;
+   rewind binding state free;
+   hardware ethernet 00:26:32:f0:7c:40;
+   uid "\001\000&2\360|C";
+   set vendor-class-identifier = "udhcp 1.31.0";
+   }
+   #+END_SRC
+   so my SDRlab's IP address is 192.168.1.163 .
+
+   If you can't see a relevant lease in your DHCP server, you didn't see the same LED pattern, or if this is your first time using a Red Pitaya/SDRlab, you may wish to [[https://redpitaya.readthedocs.io/en/latest/developerGuide/os/console/console.html][set up a debug console]] using the serial port.
+   If there was a problem in any of the steps so far, the console will help you identify what it was.
+
+   -> In Windows, assuming you are using DCHP server for Windows, you can go to the trace or open the DHCP status in order to see the assigned IP.
+
+   If you have activated the HTTP support as part of step 3 during the DHCP configuration wizard, then you can use your internet browser to open the DHCP status web site: https://127.0.0.1/dhcpstatus.xml.
+   Also easily accessible through the tray icon, right mouse, Open status.
+   This should show the configured and operating connections and also all currently active clients.
+   Once you power on the SDRlab and it is assigned an IP address, it will show up after reloading the page.
+
+** 3. Logging into the SDRlab
+
+   Now that you have an IP address, you can SSH into the SDRlab.
+
+   In linux, it's simply =ssh root@192.168.1.163= in my case.
+   The first time you try to connect, you should get a warning about the host's authenticity - just type =yes= to proceed if you're confident you're not going to be hacked!
+
+   In Windows, you may wish to use PuTTY or another SSH client.
+
+** 4.a. Installing the latest FPGA firmware and server (Linux method)
+
+   On your host (*your Linux/Windows desktop PC*), run
+   #+BEGIN_SRC sh
+   git clone https://github.com/vnegnev/marcos_extras.git -b BRANCH
+   cd marcos_extras
+   ./marcos_setup.sh IP DEVICE
+   # example: ./marcos_setup.sh 192.168.1.163 rp-122
+   #+END_SRC
+
+   where:
+
+   - BRANCH is =ocra-1.0= if you are a normal user, and =devel= if you need cutting-edge updates.
+   
+   - IP is the IP address of your SDRlab.
+
+   - DEVICE is your SDRlab hardware, either rp-122 or rp-125 .
+
+   *WARNING: if you are running the SDRlab on your institutional network, you should set up a password or other form of login security! Otherwise, automated bots can (and will) log into your SDRlab and mess with it.*
