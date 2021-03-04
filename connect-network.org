@@ -1,4 +1,5 @@
 * Connecting via ethernet
+[[Setting-OCRA-up][Back]]
 The SDRlab has an ethernet port that can allow for remote access through ssh.
 
 ** Preparing a local network (Vlad's Linux method)
