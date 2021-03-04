@@ -18,7 +18,7 @@ Note: this is partially adapted from the [[https://redpitaya.readthedocs.io/en/l
 Using, for example, the program [[https://win32-disk-imager.uptodown.com/windows][Win32 Disk Imager]], one should follow these steps below:
 1.  Unzip the compressed image.
 2.  Insert SD card into your PC or SD card reader.
-3.  Download [[https://win32-disk-imager.uptodown.com/windows][Win32 Disk Imager]] and install it.
+3.  Download [[https://win32-disk-imager.uptodown.com/windows][Win32 Disk Imager]] and install it. *BE CAREFUL THAT YOU'RE INSTALLING THE CORRECT FILE*
 4.  Right-click on the WinDisk32Imager and select Run as Administrator.
 5. Under image file box select unzipped Red Pitaya image file, File type *.* and select the sdimage-bootpart-202004030120-mmcblk0.direct file (or equivalent).
 6.  Under device box select the drive letter of the SD card. !!! Be careful to select the correct drive. If you choose the wrong one you risk erasing data from the computer’s hard disk! You can easily see the drive letter (for example E:) by looking in the left column of Windows Explorer.
