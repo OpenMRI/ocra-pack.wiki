@@ -134,13 +134,9 @@ round-trip min/avg/max = 198.831/199.438/200.342 ms
 
   *[TODO: OLD STUFF -- WRITE NEW OCRA-PACK INSTRUCTIONS BELOW]*
 
-  - Make a new folder somewhere, called =marcos= or =ocra=. Clone all the repositories in the next steps into it.
+  - Run =git clone --recursive https://github.com/OpenMRI/ocra-pack.git= . This will pull in all linked repositories as subfolders of =ocra-pack= .
 
-  - Run =git clone https://github.com/lcbMGH/ocra-pulseq=.
-
-  - Run =git clone https://github.com/vnegnev/marcos_client.git -b BRANCH=, where BRANCH is either =master= or =devel=.
-    Until the system is in a stable state, you'll have access to the latest relatively-stable version on the =devel= branch.
-    Go into the =marcos_client= directory. 
+In =ocra-pack/marcos_client= :
 
   - Duplicate the =local_config.py.example= file and name the copy =local_config.py= .
 
