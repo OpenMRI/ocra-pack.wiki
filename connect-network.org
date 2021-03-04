@@ -1,0 +1,99 @@
+* Connecting via ethernet
+The SDRlab has an ethernet port that can allow for remote access through ssh.
+
+** Preparing a local network (Vlad's Linux method)
+
+   The SDRlab can use an Ethernet LAN to communicate with your PC.
+   Before following these steps, find out whether your institution already provides a way for you to connect new Ethernet devices to your LAN, and what IP address they will be assigned.
+   If you'd rather set up a local network yourself, you'll need to run a DHCP server on your host PC.
+   Here I describe my test setup, which is just my PC connected to the SDRlab by a direct Ethernet cable.
+
+   (Note that it probably won't work if you have Linux installed in a virtual machine, unless you play around with the network settings in Windows and/or the virtualisation software - please let Vlad know if you've gotten this to work successfully.)
+
+   In Arch Linux, I'm using [[https://wiki.archlinux.org/index.php/Dhcpd][=dhcpd=]] as my server, with the following basic config file (with all comments stripped out):
+
+   #+BEGIN_SRC sh
+   option domain-name-servers 8.8.8.8, 8.8.4.4;
+   option subnet-mask 255.255.255.0;
+   default-lease-time 600;
+   max-lease-time 7200;
+   subnet 192.168.1.0 netmask 255.255.255.0 {
+     range 192.168.1.100 192.168.1.200;
+     option broadcast-address 192.168.1.255;
+   }
+   #+END_SRC
+
+   and I start the server when working with the SDRlab using 
+
+   #+BEGIN_SRC sh
+   sudo systemctl start dhcpd4.service
+   #+END_SRC
+
+   I don't want the DHCP server running constantly, so when I'm done, I stop it using
+
+   #+BEGIN_SRC sh
+   sudo systemctl stop dhcpd4.service
+   #+END_SRC
+
+   or just shut down the PC, since the service is not set to auto-start.
+
+   In Ubuntu (Debian) setting the Dhcp changes a little such that the steps are: (from [[https://linuxhint.com/install_dhcp_server_ubuntu/][https://linuxhint.com/install_dhcp_server_ubuntu/]])
+
+Update the APT package repository cache
+   #+BEGIN_SRC sh
+   $ sudo apt update
+   #+END_SRC
+
+Install isc-dhcp-server package
+   #+BEGIN_SRC sh
+   $ sudo apt install isc-dhcp-server
+   #+END_SRC
+
+Restart the isc-dhcp-server service
+   #+BEGIN_SRC sh
+   $ sudo systemctl restart isc-dhcp-server
+   #+END_SRC
+
+Backup copy of the original configuration file
+   #+BEGIN_SRC sh
+   $ sudo mv -v /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.backup
+   #+END_SRC
+
+Create a new blank configuration file /etc/dhcp/dhcpd.conf
+   #+BEGIN_SRC sh
+   $ sudo nano /etc/dhcp/dhcpd.conf
+   #+END_SRC
+
+
+Type in the following lines and save the file by pressing <Ctrl> + x followed by y and <Enter>.
+   #+BEGIN_SRC sh
+option domain-name-servers 8.8.8.8, 8.8.4.4;
+option subnet-mask 255.255.255.0;
+default-lease-time 600;
+max-lease-time 7200;
+subnet 192.168.1.0 netmask 255.255.255.0 {
+  range 192.168.1.100 192.168.1.200;
+  option broadcast-address 192.168.1.255;
+}
+   #+END_SRC
+
+Restart the isc-dhcp-server
+   #+BEGIN_SRC sh
+   $ sudo systemctl restart isc-dhcp-server
+   #+END_SRC
+
+See, the isc-dhcp-server service is running correctly
+   #+BEGIN_SRC sh
+   $ sudo systemctl status isc-dhcp-server
+   #+END_SRC
+
+Restart the RP to check if it received the IP as explained in the Arch Linux and also heck that the PC (client) has an IP address in the range of the RP (from 192.168.1.0 to 192.168.1.255).
+
+** Preparing a local network (Windows method)   
+
+   [[http://dhcpserver.sourceforge.net/][Open DHCP Server]] is reported to work, but I haven't personally tried it.
+   If you have successfully set it up, please update this wiki!
+   
+   Another option is [[https://www.dhcpserver.de/cms/][DHCP Server for Windows]], which is user-friendly and also free:
+	- Download DCHP server for Windows.
+	- Configure it with the steps found at http://www.dhcpserver.de/cms/running_the_server/
