@@ -1,5 +1,5 @@
 * Flashing a pre-built Yocto image to an SD card
-
+[[Setting-OCRA-up][Back]]
 ** Prerequisites
 
    - Blank microSD card, > 2 GiB
