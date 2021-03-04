@@ -1,4 +1,4 @@
-*Flashing a pre-built Yocto image to an SD card
+* Flashing a pre-built Yocto image to an SD card
 
 ** Prerequisites
 
